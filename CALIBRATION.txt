@@ -1,0 +1,44 @@
+TCS3200 + Seachem Ammonia Alert — calibration (testesp8266)
+===========================================================
+
+IMPORTANT — ppm / ammonia values are approximate, not lab-exact
+----------------------------------------------------------------
+The firmware does not measure dissolved ammonia with a calibrated
+electrode. It classifies the Seachem card color into ONE of four zones
+and maps that zone to the chart reference numbers (e.g. 0.05, 0.2 ppm).
+Those numbers are LABELS anchored to Seachem’s color bands, NOT
+verified total ammonia / NH3 concentrations for your water sample.
+Treat every reported ppm as indicative / operational only; use chemistry
+lab methods if you need traceable ammonia results.
+
+EEPROM layout version: CLB3 (re-flash clears older CLB2 data).
+
+1) Black / white (required first)
+----------------------------------
+BLACK offset, WHITE gain, same LED + distance + shroud for all steps.
+
+2) Four chart zones (Z0–Z3) — Seachem reference ring
+----------------------------------------------------
+Capture when the **center sensor disk** matches each ring quadrant:
+
+  Z0  SAFE   — bright yellow (<0.02 ppm)  sRGB #ffed6e (255,237,110)  →  "safe"
+  Z1  ALERT  — sage green (0.05 ppm)  sRGB #9fb89b (159,184,155)  →  "alert"
+  Z2  ALARM  — light cyan  (0.2 ppm)   sRGB #87d2ea (135,210,234)  →  "alarm"
+  Z3  TOXIC  — deep blue (0.5 ppm)  sRGB #4d5eaa (77,94,170)  →  "toxic"
+
+HTTP:
+  POST /api/calibrate/zone/0  … /zone/3
+
+3) Nearest zone
+---------------
+Normalized (R,G,B,C) ‰ after black/white; smallest sum of squared differences wins.
+
+JSON:
+  alert_zone_name: safe | alert | alarm | toxic
+
+4) Tips
+-------
+Re-capture after changing LED, distance, or shroud. Relative classifier only.
+
+Do not treat JSON chart_ref_ppm / backend ammonia field as certified
+ppm — same disclaimer as IMPORTANT above.
